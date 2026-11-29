@@ -436,6 +436,100 @@ body { user-select: none; -webkit-user-select: none; }
   .main.focus .hero .dots { grid-column: 2; grid-row: 3; }
   .main.focus .hero .nx { grid-column: 2; grid-row: 4; text-align: left; }
 }
+
+/* ───────── ⚔ 接戦モード（スコア差が10点未満のとき） ───────── */
+body { --hb: 1.1s; }
+.vs.cf { border-color: rgba(255, 77, 109, 0.55); animation: rise 0.9s cubic-bezier(.2, .9, .3, 1) both, cfborder var(--hb) ease-in-out infinite; }
+@keyframes cfborder { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); } 14% { box-shadow: 0 0 34px 2px rgba(255, 77, 109, 0.55); } 28% { box-shadow: 0 0 8px 0 rgba(255, 77, 109, 0.2); } 42% { box-shadow: 0 0 26px 1px rgba(255, 180, 0, 0.45); } }
+.vs.cf .big { animation: shine 5s linear infinite, heart var(--hb) ease-in-out infinite; }
+@keyframes heart { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.14); } 28% { transform: scale(1); } 42% { transform: scale(1.09); } }
+.cf-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cf-tape { width: calc(100% + 28px); margin: 0 -14px; height: 20px; overflow: hidden; position: relative;
+  background: repeating-linear-gradient(-45deg, #ffd54a 0 14px, #17111f 14px 28px); background-size: 40px 40px; animation: tape 1.2s linear infinite; }
+@keyframes tape { to { background-position: 40px 0; } }
+.cf-tape span { position: absolute; top: 2px; left: 0; white-space: nowrap; font: 900 11px var(--mono); letter-spacing: 0.25em; color: #fff;
+  background: #ff2d55; padding: 1px 10px; border-radius: 3px; box-shadow: 0 0 12px #ff2d55; animation: tapetx 9s linear infinite; }
+@keyframes tapetx { from { transform: translateX(60vw); } to { transform: translateX(-100%); } }
+.cf-gap { display: flex; align-items: baseline; gap: 4px; line-height: 1; }
+.cf-gap b { font: 900 clamp(40px, 5vw, 64px) var(--mono); color: #fff; text-shadow: 0 0 18px #ff2d55, 0 0 40px rgba(255, 45, 85, 0.6); animation: heart var(--hb) ease-in-out infinite; display: inline-block; }
+.cf-gap small { font-size: 13px; font-weight: 800; color: #ff8fa3; }
+.vs.cf-tie .cf-gap b { color: var(--gold); text-shadow: 0 0 18px var(--gold), 0 0 44px rgba(255, 213, 74, 0.7); }
+.cf-who { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+.cf-who b { color: #fff; }
+.vs.cf .tug { height: 18px; overflow: visible; box-shadow: 0 0 18px rgba(255, 77, 109, 0.35); animation: tugjit 0.18s steps(2) infinite; }
+.vs.cf .tug span { border-radius: 6px 0 0 6px; }
+@keyframes tugjit { 50% { transform: translateY(-1px) rotate(-0.25deg); } }
+.vs.cf .tug span::after { width: 6px; top: -7px; bottom: -7px; background: #fff; animation: zap 0.22s steps(2) infinite; }
+.vs.cf .tug span::before { content: "⚡"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); font-size: 26px; filter: drop-shadow(0 0 10px #ffd54a); animation: zap 0.3s steps(2) infinite; z-index: 2; }
+@keyframes zap { 50% { opacity: 0.35; box-shadow: 0 0 30px #fff, 0 0 10px #ffd54a; } }
+.main.focus .vs > .cf-box { display: none; }
+/* 集中モード中に接戦を出しているとき：タイマーは右上の小さな表示へ（押すとスマホはタイマーのページへ） */
+#app.cfmini #ringseg { display: none; }
+#app.cfmini #mini { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-family: var(--mono); font-size: 22px; font-weight: 700; color: #fff; padding: 7px 16px; border-radius: 999px; cursor: default;
+  background: color-mix(in srgb, var(--tc, var(--cy)) 22%, transparent); border: 1px solid var(--tc, var(--cy)); box-shadow: 0 0 18px color-mix(in srgb, var(--tc, var(--cy)) 55%, transparent); white-space: nowrap; }
+#app.cfmini #mini i { width: 9px; height: 9px; border-radius: 50%; background: var(--tc, var(--cy)); animation: blink 1s steps(1) infinite; }
+#app.cfmini #mini small { font-family: inherit; font-size: 11px; font-weight: 600; opacity: 0.75; }
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  #app.cfmini #mini { font-size: 15px; padding: 5px 12px; gap: 6px; }
+  #app.cfmini #mini small { display: none; }
+}
+.ready .vs.cf { animation: cfborder var(--hb) ease-in-out infinite; }  /* 2回目からは、出てくる動きはせず鼓動だけ */
+.ready .panel.cf-shake { animation: cfshake 0.6s cubic-bezier(.36, .07, .19, .97); }
+.ready .panel.cf-shake.big { animation: cfshake 0.9s cubic-bezier(.36, .07, .19, .97); }
+/* 画面のふち：心臓の鼓動（差が小さいほど速い） */
+#cf-edge { position: fixed; inset: 0; z-index: 54; pointer-events: none; opacity: 0; transition: opacity 1s;
+  box-shadow: inset 0 0 0 3px rgba(255, 45, 85, 0.55), inset 0 0 90px rgba(255, 45, 85, 0.35); }
+body.cf-on #cf-edge { opacity: 1; animation: edgebeat var(--hb) ease-in-out infinite; }
+@keyframes edgebeat { 0%, 100% { opacity: 0.25; } 14% { opacity: 0.95; } 28% { opacity: 0.35; } 42% { opacity: 0.75; } }
+/* 吹き出し */
+.cf-bub { position: absolute; right: calc(100% + 8px); top: -4px; z-index: 5; white-space: nowrap; padding: 6px 11px; border-radius: 14px; font-size: 14px; font-weight: 900;
+  background: #fff; color: #1b1030; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); pointer-events: none; animation: bub 3.6s cubic-bezier(.2, 1.6, .4, 1) forwards; transform-origin: right center; }
+.cf-bub::after { content: ""; position: absolute; right: -6px; top: 14px; border: 6px solid transparent; border-left-color: #fff; border-right: 0; }
+.cf-bub.sad { background: #c9d4ff; } .cf-bub.sad::after { border-left-color: #c9d4ff; }
+.cf-bub.hot { background: #ffd54a; } .cf-bub.hot::after { border-left-color: #ffd54a; }
+.cf-bub.joy { background: linear-gradient(135deg, #ff9ad1, #ffd54a); } .cf-bub.joy::after { border-left-color: #ffd54a; }
+@keyframes bub { 0% { transform: scale(0) rotate(-12deg); opacity: 0; } 12% { transform: scale(1.12) rotate(3deg); opacity: 1; } 20% { transform: scale(1) rotate(0); }
+  80% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-14px) scale(0.9); opacity: 0; } }
+.cf-sweat { position: absolute; left: -6px; top: 0; font-size: 18px; pointer-events: none; animation: sweat 1.6s ease-in forwards; }
+@keyframes sweat { 0% { transform: translate(0, 0) scale(0.4); opacity: 0; } 15% { opacity: 1; transform: translate(-4px, -6px) scale(1); } 100% { transform: translate(-18px, 46px) scale(0.8); opacity: 0; } }
+.cf-fire { position: absolute; left: -26px; top: 6px; font-size: 26px; pointer-events: none; animation: fire 2.4s ease-out forwards; filter: drop-shadow(0 0 10px #ff6a00); }
+@keyframes fire { 0% { transform: scale(0) translateY(10px); } 15% { transform: scale(1.3); } 30%, 70% { transform: scale(1) translateY(0); } 50% { transform: scale(1.15) translateY(-3px); } 100% { transform: scale(0.6) translateY(-30px); opacity: 0; } }
+.panel.cf-shake { animation: cfshake 0.6s cubic-bezier(.36, .07, .19, .97); }
+.panel.cf-shake.big { animation: cfshake 0.9s cubic-bezier(.36, .07, .19, .97); }
+@keyframes cfshake { 10%, 90% { transform: translate(-2px, 1px) rotate(-0.4deg); } 20%, 80% { transform: translate(4px, -2px) rotate(0.6deg); } 30%, 50%, 70% { transform: translate(-7px, 2px) rotate(-0.8deg); } 40%, 60% { transform: translate(7px, -1px) rotate(0.8deg); } }
+.panel.cf-jump .who .score b { animation: cfjump 1.2s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes cfjump { 0% { transform: scale(1); } 20% { transform: translateY(-22px) scale(1.4) rotate(-6deg); filter: brightness(2) drop-shadow(0 0 20px var(--p2)); } 45% { transform: translateY(0) scale(0.92); } 65% { transform: translateY(-8px) scale(1.12) rotate(3deg); } 100% { transform: none; } }
+/* ひび（抜かれたとき） */
+.cf-crack { position: absolute; inset: -14px -10px; pointer-events: none; z-index: 4; animation: crack 2.8s ease-out forwards; }
+.cf-crack path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 4px #9fd3ff); stroke-dasharray: 160; stroke-dashoffset: 160; animation: crackdraw 0.35s ease-out forwards; }
+@keyframes crackdraw { to { stroke-dashoffset: 0; } }
+@keyframes crack { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.panel.cf-down .who .score b { filter: grayscale(0.8) brightness(0.8); transition: filter 0.4s; }
+/* 迫る：追う側から真ん中へ走る光 */
+.cf-dash { position: fixed; z-index: 56; height: 6px; pointer-events: none; border-radius: 3px; animation: dash 0.9s cubic-bezier(.3, .7, .2, 1) forwards; }
+@keyframes dash { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.cf-runner { position: fixed; z-index: 57; font-size: 40px; pointer-events: none; animation: runner 1.1s cubic-bezier(.3, .7, .2, 1) forwards; }
+@keyframes runner { 0% { opacity: 0; } 15% { opacity: 1; } 100% { transform: translateX(var(--dx)); opacity: 0; } }
+/* 同点：剣がぶつかる */
+.cf-sword { position: fixed; z-index: 58; font-size: 64px; pointer-events: none; filter: drop-shadow(0 0 14px #fff); }
+.cf-sword.l { animation: swl 0.7s cubic-bezier(.5, 0, .9, .5) forwards; }
+.cf-sword.r { animation: swr 0.7s cubic-bezier(.5, 0, .9, .5) forwards; }
+@keyframes swl { 0% { transform: translateX(-60vw) rotate(-90deg); } 80% { transform: translateX(-30px) rotate(20deg); } 90% { transform: translateX(-46px) rotate(-10deg); } 100% { transform: translateX(-38px) rotate(0); opacity: 0; } }
+@keyframes swr { 0% { transform: translateX(60vw) rotate(90deg) scaleX(-1); } 80% { transform: translateX(30px) rotate(-20deg) scaleX(-1); } 90% { transform: translateX(46px) rotate(10deg) scaleX(-1); } 100% { transform: translateX(38px) scaleX(-1); opacity: 0; } }
+.cf-flash { position: fixed; inset: 0; z-index: 57; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), #fff, rgba(255, 213, 74, 0.6) 12%, transparent 40%); animation: cfflash 0.7s ease-out forwards; }
+@keyframes cfflash { from { opacity: 1; } to { opacity: 0; } }
+/* 接戦突入：サイレン */
+.cf-siren { position: fixed; inset: 0; z-index: 53; pointer-events: none; animation: siren 2.4s linear forwards;
+  background: conic-gradient(from 0deg at 50% 46%, rgba(255, 45, 85, 0.38), transparent 18%, transparent 50%, rgba(63, 157, 255, 0.32), transparent 68%, transparent); }
+@keyframes siren { 0% { opacity: 0; transform: rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: rotate(720deg); } }
+/* 逆転：画面がバグる */
+body.cf-glitch #main { animation: cfglitch 0.9s steps(2) 1; }
+@keyframes cfglitch { 0% { transform: translate(0); filter: none; } 15% { transform: translate(-8px, 2px); filter: hue-rotate(90deg) saturate(2); } 30% { transform: translate(6px, -3px); filter: hue-rotate(-60deg); }
+  45% { transform: translate(-4px, 0) skewX(4deg); filter: invert(0.15); } 60% { transform: translate(5px, 2px); filter: hue-rotate(180deg); } 80% { transform: translate(-2px, -1px); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vs.cf .tug, .vs.cf .big, .cf-gap b, body.cf-on #cf-edge { animation: none !important; }
+  body.cf-glitch #main, .panel.cf-shake, .cf-siren { animation: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition-duration: 0.2s !important; }
 }
@@ -445,6 +539,7 @@ body { user-select: none; -webkit-user-select: none; }
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div class="lines"></div><div class="scan"></div></div>
 <canvas id="sparks"></canvas>
 <canvas id="fx"></canvas>
+<div id="cf-edge"></div>
 <div id="dim"></div>
 <div id="glow"></div>
 <div id="app"></div>
@@ -455,7 +550,8 @@ body { user-select: none; -webkit-user-select: none; }
   const SUPABASE_KEY = "sb_publishable_ZV-_zhWOiyQBoz6RXWXPlA_VGB7L8dV";
   const ROOM_KEY = "kira-mobile-room";  // スマホ用ページと同じ（同じ端末なら入れ直さなくていい）
   const ME_KEY = "kira-desk-me";
-  const RING_KEY = "kira-desk-ring";  // 輪：goals＝毎日の目標 / plan＝今日の計画 / swap＝交互
+  const RING_KEY = "kira-desk-ring";
+  const CF_FOCUS_KEY = "kira-desk-cf-focus";  // 集中モード（タイマー中）も接戦の演出を出すか："on"／それ以外は出さない  // 輪：goals＝毎日の目標 / plan＝今日の計画 / swap＝交互
   const STALE_SEC = 6 * 60;
   const W = ["日", "月", "火", "水", "木", "金", "土"];
   const WE = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -584,6 +680,8 @@ body { user-select: none; -webkit-user-select: none; }
       <div class="dots" id="tmD"></div><div class="nx" id="tmN"></div></div>`;
   }
   let lastTimerKey = null, heroOn = false, lastScore = {};
+  let cfShowNow = false;  // タイマー中だけど、接戦なので真ん中を接戦の画面にしている（タイマーは右上の小さな表示へ）
+  const cfFocusOn = () => store.get(CF_FOCUS_KEY) === "on";
   function tickTimer() {
     const me = players()[0];
     const st = timerState(me);
@@ -591,6 +689,11 @@ body { user-select: none; -webkit-user-select: none; }
     const glow = document.getElementById("glow");
     if (!st) { glow.classList.remove("on"); lastTimerKey = null; return; }
     const col = st.paused ? TCOL.pause : TCOL[st.phase];
+    const big0 = st.phase === "sw" ? st.act : st.phase === "over" ? -st.left : st.left;
+    const mini = document.getElementById("mini");  // 右上の小さなタイマー（スマホ・接戦で真ん中を譲っているとき）
+    if (mini) { mini.style.setProperty("--tc", col);
+      mini.innerHTML = `<i></i>${st.paused ? "⏸" : st.phase === "work" ? "🍅" : st.phase === "break" ? "☕" : st.phase === "sw" ? "⏱" : "⏳"} ${(st.phase === "over" ? "+" : "") + clk(big0).replace(/<[^>]+>/g, "")}`
+        + (cfShowNow ? `<small>${st.phase === "work" ? `集中 ${st.count}回目` : st.phase === "break" ? "休憩" : st.phase === "sw" ? "計測中" : "タイマー"}</small>` : ""); }
     const hero = document.getElementById("hero");
     if (hero) {
       hero.style.setProperty("--tc", col);
@@ -615,9 +718,6 @@ body { user-select: none; -webkit-user-select: none; }
         : `あと <b>${clk(st.left).replace(/<[^>]+>/g, "")}</b> で 集中 ${st.count + 1}回目（${Math.round(st.nextLen / 60)}分）`)
         : st.phase === "timer" ? `${Math.round(st.len / 60)}分のタイマー` : st.phase === "over" ? `${Math.round(st.len / 60)}分を過ぎました` : "測っています";
       document.getElementById("tmN").innerHTML = nx;
-      const mini = document.getElementById("mini");
-      if (mini) { mini.style.setProperty("--tc", col);
-        mini.innerHTML = `<i></i>${st.phase === "work" ? "🍅" : st.phase === "break" ? "☕" : st.phase === "sw" ? "⏱" : "⏳"} ${(st.phase === "over" ? "+" : "") + clk(big).replace(/<[^>]+>/g, "")}`; }
     }
     glow.style.setProperty("--gc", col);
     glow.classList.add("on");
@@ -809,11 +909,21 @@ body { user-select: none; -webkit-user-select: none; }
     const maps = [me, rv].filter((p) => p && p.data && p.data.map);
     const mapHtml = maps.map((p, i) => `<div class="mp"><span>${esc(p.name)}</span><div class="bar"><span id="mp${i}" data-w="${p.data.map.pct}"
         style="width:${lastPos["mp" + i] || 0}%;background:linear-gradient(90deg,${i ? "var(--rv),var(--rv2)" : "var(--me),var(--me2)"})"></span></div><b>${p.data.map.pct}%</b></div>`).join("");
-    const timing = !!timerState(me);
+    let timing = !!timerState(me);
     heroOn = timing;
-    return { a, b, html: `<section class="vs ${timing ? "timing" : ""}"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+    // ⚔ 接戦（差が10点未満）：警告テープ・点差の大きな数字・どっちが逃げてどっちが追うか
+    const cf = !!rv && Math.abs(diff) < CF_GAP;
+    const gap = Math.abs(diff);
+    const lName = cf ? (diff > 0 ? me.name : rv.name) : "", cName = cf ? (diff > 0 ? rv.name : me.name) : "";
+    cfShowNow = timing && cf && cfFocusOn();
+    if (cfShowNow) timing = false;  // 真ん中はふつうの VS（接戦）の画面。タイマーは右上の小さな表示で
+    const cfHtml = !cf ? "" : `<div class="cf-box"><div class="cf-tape"><span>⚠ CLOSE FIGHT　接戦　⚠　CLOSE FIGHT　接戦　⚠</span></div>
+      <div class="cf-gap">${gap ? `<b>${gap}</b><small>点差</small>` : `<b>⚔</b><small>同点！</small>`}</div>
+      <div class="cf-who">${gap ? `<b>${esc(lName)}</b> 逃げる 💦　／　<b>${esc(cName)}</b> 追う 🔥` : "どっちが先に抜け出す…？"}</div></div>`;
+    return { a, b, html: `<section class="vs ${timing ? "timing" : ""} ${cf ? `cf ${gap ? "" : "cf-tie"}` : ""}"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
       ${timing ? heroHtml() : ""}
       <div class="big">VS</div>
+      ${cfHtml}
       <div class="tug"><span id="tug" style="width:${lastPos.tug != null ? lastPos.tug : 50}%" data-w="${share.toFixed(1)}"></span></div>
       <div class="lead">${lead}<small>${rv ? `${a} − ${b}` : ""}</small></div>
       ${rv ? `<div class="first">${firstTxt}</div>` : ""}
@@ -866,7 +976,7 @@ body { user-select: none; -webkit-user-select: none; }
   let spotBusy = false;
   const spotQueue = [];
   function spotlight(kind, msg, sub, big, extra) {
-    if (heroOn) return;  // 集中モード中は出さない
+    if (heroOn && !(cfShowNow && extra && extra.cf)) return;  // 集中モード中は出さない（設定で「接戦は出す」なら接戦だけ出す）
     spotQueue.push({ kind, msg, sub, big, ...(extra || {}) });
     if (!spotBusy) nextSpot();
   }
@@ -1025,6 +1135,178 @@ body { user-select: none; -webkit-user-select: none; }
     prev = snap;
   }
 
+
+  // ───────── ⚔ 接戦モード ─────────
+  //   差が10点未満のあいだ：ふちが心臓の鼓動（差が小さいほど速い）・綱引きに稲妻・警告テープ。
+  //   点が動いたら：迫る（逃げる側が汗・ゆれる）／引き離す／同点（剣がぶつかる）／逆転（画面がバグる・抜かれた側にひび）／
+  //   接戦突入（サイレン）／抜け出した。ときどき、おたがいに一言。
+  const CF_GAP = 10;
+  let cfPrev = null, cfLastEvt = 0, cfTauntT = null;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const sideEl = (side) => document.querySelector(`#main .panel.${side}`);
+  function bubble(side, text, mood) {
+    const sc = document.querySelector(`#main .panel.${side} .who .score`);
+    if (!sc) return;
+    sc.querySelectorAll(".cf-bub").forEach((x) => x.remove());
+    const b = document.createElement("span");
+    b.className = "cf-bub " + (mood || "");
+    b.textContent = text;
+    sc.appendChild(b);
+    setTimeout(() => b.remove(), 3700);
+  }
+  function addTo(side, cls, html, ms) {
+    const sc = document.querySelector(`#main .panel.${side} .who .score`);
+    if (!sc) return;
+    const e = document.createElement("span");
+    e.className = cls; e.innerHTML = html;
+    sc.appendChild(e);
+    setTimeout(() => e.remove(), ms);
+  }
+  function sweat(side) { for (let i = 0; i < 3; i++) setTimeout(() => addTo(side, "cf-sweat", "💦", 1700), i * 260); }
+  function fire(side) { addTo(side, "cf-fire", "🔥", 2500); }
+  function crack(side) {
+    addTo(side, "cf-crack", `<svg viewBox="0 0 100 60" preserveAspectRatio="none" width="100%" height="100%">
+      <path d="M52 30 L38 18 L30 4"/><path d="M52 30 L70 20 L84 6"/><path d="M52 30 L44 44 L36 58"/><path d="M52 30 L66 42 L74 56"/><path d="M52 30 L24 32 L6 26"/><path d="M52 30 L80 34 L98 40"/></svg>`, 2900);
+    const p = sideEl(side);
+    if (p) { p.classList.add("cf-down"); setTimeout(() => p.classList.remove("cf-down"), 2800); }
+  }
+  function shake(side, big) {
+    const p = sideEl(side);
+    if (!p) return;
+    p.classList.remove("cf-shake", "big"); void p.offsetWidth;
+    p.classList.add("cf-shake"); if (big) p.classList.add("big");
+    setTimeout(() => p.classList.remove("cf-shake", "big"), 1000);
+  }
+  function jump(side) {
+    const p = sideEl(side);
+    if (!p) return;
+    p.classList.remove("cf-jump"); void p.offsetWidth; p.classList.add("cf-jump");
+    setTimeout(() => p.classList.remove("cf-jump"), 1300);
+    const s = p.querySelector(".who .score b");
+    if (s) burstAt(s, 120);
+  }
+  function center() {
+    const v = document.querySelector("#main .vs .tug") || document.querySelector("#main .vs");
+    if (!v) return { x: innerWidth / 2, y: innerHeight / 2 };
+    const r = v.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r };
+  }
+  function dash(fromSide) {  // 追う側から、綱引きの真ん中へ
+    const c = center(), p = sideEl(fromSide);
+    if (!p) return;
+    const pr = p.getBoundingClientRect();
+    const sx = fromSide === "me" ? pr.right - 40 : pr.left + 40;
+    const left = Math.min(sx, c.x), w = Math.abs(c.x - sx);
+    const col = fromSide === "me" ? "var(--me), var(--me2)" : "var(--rv2), var(--rv)";
+    const d = document.createElement("div");
+    d.className = "cf-dash";
+    d.style.cssText = `left:${left}px;top:${c.y - 3}px;width:${w}px;background:linear-gradient(90deg,${col});box-shadow:0 0 18px ${fromSide === "me" ? "var(--me)" : "var(--rv)"};transform-origin:${fromSide === "me" ? "left" : "right"}`;
+    document.body.appendChild(d);
+    const run = document.createElement("div");
+    run.className = "cf-runner";
+    run.textContent = "🏃💨";
+    run.style.cssText = `left:${sx - 20}px;top:${c.y - 30}px;--dx:${c.x - sx}px;${fromSide === "rv" ? "transform-origin:center;scale:-1 1;" : ""}`;
+    document.body.appendChild(run);
+    setTimeout(() => { d.remove(); run.remove(); }, 1200);
+  }
+  function clash() {  // 同点：剣が両側から飛んできて、真ん中でぶつかる
+    const c = center();
+    ["l", "r"].forEach((k) => {
+      const s = document.createElement("div");
+      s.className = "cf-sword " + k; s.textContent = "🗡️";
+      s.style.cssText = `left:${c.x - 32}px;top:${c.y - 40}px`;
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 800);
+    });
+    setTimeout(() => {
+      const f = document.createElement("div");
+      f.className = "cf-flash"; f.style.setProperty("--x", c.x + "px"); f.style.setProperty("--y", c.y + "px");
+      document.body.appendChild(f); setTimeout(() => f.remove(), 750);
+      burst(160, c.x, c.y);
+    }, 560);
+  }
+  function siren() {
+    const s = document.createElement("div");
+    s.className = "cf-siren"; document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2500);
+  }
+  function glitch() {
+    document.body.classList.remove("cf-glitch"); void document.body.offsetWidth;
+    document.body.classList.add("cf-glitch");
+    setTimeout(() => document.body.classList.remove("cf-glitch"), 1000);
+  }
+  function cfEvent(kind, me, rv, cur) {
+    cfLastEvt = Date.now();
+    const gap = Math.abs(cur.d);
+    const L = cur.d > 0 ? "me" : "rv", C = L === "me" ? "rv" : "me";
+    const nm = (side) => esc(side === "me" ? me.name : rv.name);
+    const big = !heroOn || cfShowNow;  // タイマー中（集中モード）は控えめに。設定で「集中モードも出す」なら全部出す
+    if (kind === "enter") {
+      if (big) { siren(); spotlight("// WARNING", `⚠ 接戦突入！ ${gap ? gap + "点差" : "同点"}`, gap ? `${nm(L)} 逃げ切れるか… ${nm(C)} 猛追中！` : "どっちも譲らない！", true, { dur: 5200, cf: true }); }
+      if (gap) { shake(L); sweat(L); bubble(L, pick(["やば…💦", "来てる来てる…😰", "まだ大丈夫…たぶん"]), "sad"); fire(C); setTimeout(() => bubble(C, pick(["射程圏内👀", "いける！🔥", "逃がさないよ😈"]), "hot"), 700); }
+    } else if (kind === "tie") {
+      clash();
+      if (big) spotlight("// TIE", "⚔ 同点！！", "ここからが本番。先に抜け出すのは…？", true, { dur: 5200, cf: true });
+      setTimeout(() => { bubble("me", pick(["負けない！⚔", "ここから！", "勝負！🔥"]), "hot"); bubble("rv", pick(["こっちのセリフ！", "受けて立つ⚔", "まだまだ！"]), "hot"); }, 700);
+    } else if (kind === "overtake") {
+      if (big) { glitch(); spotlight("// REVERSAL", `🔄 逆転！！ ${nm(L)} が ${nm(C)} を抜いた！`, `${gap}点差`, true, { dur: 5600, cf: true }); }
+      jump(L); crack(C); shake(C, true);
+      setTimeout(() => { bubble(L, pick(["やったーー！🎉", "抜いた〜！✌️", "いただき〜😎", "っしゃあ！🔥"]), "joy"); bubble(C, pick(["うそでしょ…😱", "ぐぬぬ…😤", "まだ終わってない！", "ちょっ…待って😭"]), "sad"); }, 500);
+    } else if (kind === "close") {
+      dash(C); setTimeout(() => { shake(L); sweat(L); fire(C); }, 650);
+      if (big) spotlight("// CLOSING IN", `🏃💨 ${nm(C)} が ${gap}点差まで迫る！`, "", false, { dur: 4200, cf: true });
+      setTimeout(() => { bubble(C, pick([`あと${gap}点！🔥`, "追いつくよ〜😈", "見えてきた👀", "射程圏内！"]), "hot"); bubble(L, pick(["ひぃ…😰", "来ないで〜💦", "逃げろ〜🏃", "やばいやばい"]), "sad"); }, 900);
+    } else if (kind === "widen") {
+      const p = sideEl(L); if (p) { const s = p.querySelector(".who .score b"); if (s) burstAt(s, 40); }
+      if (big) spotlight("// PUSH", `💪 ${nm(L)} が ${gap}点差に広げた`, "", false, { dur: 3800, cf: true });
+      setTimeout(() => { bubble(L, pick(["ふふん😎", "まだまだ〜", "ちょっと余裕✌️", "させないよ〜"]), "joy"); bubble(C, pick(["くっ…😤", "まだ終わってない！", "ぐぬぬ…", "次で取り返す！"]), "sad"); }, 400);
+    } else if (kind === "break") {
+      jump(L);
+      if (big) spotlight("// BREAK", `✨ ${nm(L)} が同点から抜け出した！`, `${gap}点差`, false, { dur: 4200, cf: true });
+      setTimeout(() => { bubble(L, pick(["抜け出した！✨", "お先に〜🏃", "もらった！"]), "joy"); bubble(C, pick(["待って〜😭", "すぐ追いつく！", "くやしい〜！"]), "sad"); }, 400);
+    } else if (kind === "escape") {
+      jump(L);
+      if (big) spotlight("// BREAKAWAY", `🏁 ${nm(L)} が抜け出した！`, `${gap}点差 ・ 接戦おわり`, false, { dur: 4600, cf: true });
+      setTimeout(() => { bubble(L, pick(["じゃあね〜👋", "逃げ切った〜！", "ふぅ…セーフ😮‍💨"]), "joy"); bubble(C, pick(["置いていかないで〜😭", "まだ取り返せる…！", "くやしい〜！"]), "sad"); }, 400);
+    }
+  }
+  // 接戦のあいだ、ときどき一言（点が動いていないとき）
+  function taunt() {
+    const cur = cfPrev;
+    if (!cur || !cur.on || Date.now() - cfLastEvt < 40000 || document.hidden || (heroOn && !cfShowNow)) return;
+    const gap = Math.abs(cur.d);
+    if (!gap) { bubble(Math.random() < 0.5 ? "me" : "rv", pick(["…⚔", "先に動いたほうが勝つ…", "じーっ👀", "ドキドキ…"]), "hot"); return; }
+    const L = cur.d > 0 ? "me" : "rv", C = L === "me" ? "rv" : "me";
+    if (Math.random() < 0.5) { bubble(C, pick([`あと${gap}点…！`, "背中が見えてる👀", "じわじわ行くよ😈", "まだまだ〜🔥"]), "hot"); fire(C); }
+    else { bubble(L, pick(["こっち見ないで〜💦", "逃げ切りたい…", "1枚でも多く…！", "油断できない😰"]), "sad"); sweat(L); }
+  }
+  function closeFight(me, rv, a, b) {
+    const d = a - b, on = !!rv && Math.abs(d) < CF_GAP;
+    const quiet = heroOn && !cfShowNow;  // 集中モード中で「接戦は出さない」設定：何も出さない（点の動きだけ覚えておく）
+    document.body.classList.toggle("cf-on", on && !quiet);
+    const g = Math.abs(d);
+    document.body.style.setProperty("--hb", !on ? "1.1s" : g === 0 ? "0.45s" : g <= 3 ? "0.6s" : g <= 6 ? "0.85s" : "1.15s");
+    if (on && !quiet && !cfTauntT) cfTauntT = setInterval(taunt, 25000);
+    if (quiet && cfTauntT) { clearInterval(cfTauntT); cfTauntT = null; }
+    if (!on && cfTauntT) { clearInterval(cfTauntT); cfTauntT = null; }
+    if (!rv) { cfPrev = null; return; }
+    const cur = { a, b, d, on }, p = cfPrev;
+    cfPrev = cur;
+    if (!p) { if (on && !quiet) setTimeout(() => cfEvent(d ? "enter" : "tie", me, rv, cur), 3400); return; }  // 開いたときに、もう接戦
+    if (p.a === a && p.b === b) return;
+    if (quiet) return;
+    if (!on && !p.on) return;
+    let kind;
+    if (on && d === 0) kind = "tie";
+    else if (on && p.d !== 0 && Math.sign(d) !== Math.sign(p.d)) kind = "overtake";
+    else if (on && !p.on) kind = "enter";
+    else if (!on) kind = "escape";
+    else if (p.d === 0) kind = "break";
+    else kind = Math.abs(d) < Math.abs(p.d) ? "close" : "widen";
+    setTimeout(() => cfEvent(kind, me, rv, cur), 900);  // 得点の数字が動きはじめてから
+  }
+  if (DEMO) window.__desk = { get rows() { return rows; }, set rows(v) { rows = v; }, render, cfEvent: (k) => cfPrev && cfEvent(k, players()[0], players()[1], cfPrev) };
+
   // 紙吹雪
   const fx = document.getElementById("fx"), fctx = fx.getContext("2d");
   let parts = [], fxOn = false;
@@ -1108,6 +1390,8 @@ body { user-select: none; -webkit-user-select: none; }
       <div class="btns">${ps.map((p) => `<button class="btn ${store.get(ME_KEY) === p.player ? "" : "sub"}" data-me="${esc(p.player)}">${esc(p.name)}</button>`).join("")}</div>
       <p style="margin-top:16px">⏱ 自分が Anki でタイマー・ストップウォッチ・ポモドーロを測っている間は、真ん中に大きく出ます。勉強 ⇄ 休憩に切りかわると、画面いっぱいで知らせます。</p>
       <div class="btns"><button class="btn ${store.get("kira-desk-sound") === "off" ? "sub" : ""}" id="snd">🔔 切りかわりの音：${store.get("kira-desk-sound") === "off" ? "なし" : "あり"}</button><button class="btn sub" id="sndtest">▶ 試す</button></div>
+      <p style="margin-top:16px">⚔ スコアの差が10点未満になると「接戦」の演出が出ます。タイマー中（集中モード）にも出すと、真ん中が接戦の画面になり、タイマーは右上に小さく出ます。</p>
+      <div class="btns"><button class="btn ${cfFocusOn() ? "" : "sub"}" id="cffocus">⚔ 集中モード中も接戦を出す：${cfFocusOn() ? "出す" : "出さない"}</button></div>
       <p style="margin-top:16px">輪は、上の「🎯 目標／📋 計画／🔄 交互」で切り替えられます（交互は20秒ごと）。<br>
         画面をつけたままにするには、iPad なら「設定 › 画面表示と明るさ › 自動ロック › なし」がおすすめです。<br>
         Safari の「共有 › ホーム画面に追加」で、アプリのように全画面で開けます。</p>
@@ -1116,6 +1400,7 @@ body { user-select: none; -webkit-user-select: none; }
     sh.querySelectorAll("[data-me]").forEach((b) => (b.onclick = () => { store.set(ME_KEY, b.dataset.me); sh.remove(); built = false; prev = null; render(); }));
     sh.querySelector("#close").onclick = () => sh.remove();
     sh.querySelector("#snd").onclick = (e) => { e.stopPropagation(); store.set("kira-desk-sound", store.get("kira-desk-sound") === "off" ? "on" : "off"); sh.remove(); settings(); };
+    sh.querySelector("#cffocus").onclick = (e) => { e.stopPropagation(); store.set(CF_FOCUS_KEY, cfFocusOn() ? "off" : "on"); sh.remove(); render(); settings(); };
     sh.querySelector("#sndtest").onclick = (e) => { e.stopPropagation(); unlockAudio(); phaseAlert("🍅", "集中 2回目 スタート", "（試しに出しています）", TCOL.work, "work"); };
     sh.querySelector("#rmroom").onclick = () => { if (confirm("この端末に保存したルームコードを消しますか？")) { store.del(ROOM_KEY); room = ""; rows = []; sh.remove(); setup(); } };
     sh.onclick = (e) => { if (e.target === sh) sh.remove(); };
@@ -1151,8 +1436,9 @@ body { user-select: none; -webkit-user-select: none; }
     if (exEl.dataset.k !== exHtml) { exEl.innerHTML = exHtml; exEl.dataset.k = exHtml; }
     tickExam();
     const mainEl = document.getElementById("main");
-    mainEl.classList.toggle("focus", heroOn);
-    if (heroOn) { spotQueue.length = 0; document.querySelectorAll(".spot").forEach((x) => x.remove()); }  // 集中モードに入ったら、出ているお知らせを消す
+    mainEl.classList.toggle("focus", heroOn && !cfShowNow);
+    app.classList.toggle("cfmini", cfShowNow);
+    if (heroOn && !cfShowNow) { spotQueue.length = 0; document.querySelectorAll(".spot").forEach((x) => x.remove()); }  // 集中モードに入ったら、出ているお知らせを消す
     const keepX = mainEl.scrollLeft;
     mainEl.innerHTML = (me ? panel(me, "me") : "") + vs.html + (rv ? panel(rv, "rv") : '<section class="panel rv"><div class="empty">相手のデータを待っています…</div></section>');
     const tk = ticker(ps), tEl = document.getElementById("tick");
@@ -1165,6 +1451,7 @@ body { user-select: none; -webkit-user-select: none; }
     requestAnimationFrame(() => scEls.forEach(([el, v]) => { if (el && el.isConnected) countTo(el, v, true); }));
     if (!app.classList.contains("ready")) setTimeout(() => app.classList.add("ready"), 3000);  // 2回目からは、出てくるときの動きはしない
     celebrate(ps);
+    closeFight(me, rv, vs.a, vs.b);
     tickTimer();
     // はじめて開いたとき：どちらが自分かを選んでもらう（タイマーは自分の分を大きく出すため）
     if (ps.length > 1 && !store.get(ME_KEY) && !document.querySelector(".sheet") && !askedMe) { askedMe = true; settings(); }
